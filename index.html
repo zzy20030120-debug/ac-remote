@@ -5,23 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<!-- 微信分享卡片 -->
 <meta property="og:title" content="智能空调遥控器">
 <meta property="og:description" content="在线模拟空调控制，支持制冷/制热/送风模式">
-<meta property="og:type" content="website">
 <title>智能空调遥控器</title>
 <style>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  html, body {
-    height: 100%;
-    overflow: hidden;
-  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -43,331 +32,359 @@
     max-width: 360px;
     background: linear-gradient(145deg, #1a1a2e, #16213e);
     border-radius: 40px;
-    padding: 28px 26px 32px;
-    box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    padding: 24px 22px 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.05);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    gap: 22px;
   }
 
   .brand {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 300;
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255,255,255,0.3);
     letter-spacing: 4px;
     text-transform: uppercase;
   }
 
-  .power-btn {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.15);
-    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.06), transparent 70%);
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 13px;
-    letter-spacing: 2px;
-    cursor: pointer;
+  /* ===== 空调室内机模型 ===== */
+  .ac-unit-wrap {
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    gap: 4px;
-    transition: all 0.3s ease;
+  }
+
+  .ac-unit {
+    width: 100%;
+    max-width: 310px;
+    background: linear-gradient(180deg, #f0f1f3 0%, #e4e5e7 30%, #dcdde0 60%, #d4d5d8 100%);
+    border-radius: 14px;
     position: relative;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .power-btn::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    pointer-events: none;
-  }
-
-  .power-btn:active {
-    transform: scale(0.94);
-  }
-
-  .power-btn .icon {
-    font-size: 22px;
-    line-height: 1;
-  }
-
-  .power-btn.on {
-    border-color: rgba(74, 222, 128, 0.5);
-    color: #4ade80;
-    background: radial-gradient(circle at 50% 40%, rgba(74,222,128,0.12), transparent 70%);
+    padding: 16px 20px 12px;
     box-shadow:
-      0 0 24px rgba(74, 222, 128, 0.2),
-      0 0 0 1px rgba(74, 222, 128, 0.1);
-  }
-
-  .temp-display {
+      0 8px 28px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -2px 0 rgba(0,0,0,0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 16px 0 8px;
-    transition: opacity 0.3s ease, color 0.3s ease;
+    gap: 10px;
   }
 
-  .temp-display.off {
-    opacity: 0.35;
-  }
-
-  .temp-display.off .temp-value {
-    color: rgba(255, 255, 255, 0.2);
-    text-shadow: none;
-  }
-
-  .temp-label {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.4);
-    letter-spacing: 2px;
-  }
-
-  .temp-row {
+  /* 顶部品牌条 */
+  .ac-brand-bar {
     display: flex;
-    align-items: flex-start;
-    gap: 0;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 4px;
   }
 
-  .temp-value {
-    font-size: 96px;
-    font-weight: 200;
-    color: #ffffff;
+  .ac-logo {
+    font-size: 11px;
+    font-weight: 600;
+    color: #999;
+    letter-spacing: 1px;
+  }
+
+  .ac-led-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #ccc;
+    transition: background 0.3s;
+  }
+  .ac-led-dot.online {
+    background: #4ade80;
+    box-shadow: 0 0 5px rgba(74,222,128,0.5);
+  }
+
+  /* LED 显示屏 */
+  .ac-display {
+    width: 140px;
+    background: #0d1117;
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    border: 1.5px solid #2a2a35;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    transition: opacity 0.3s;
+  }
+
+  .ac-display.off {
+    opacity: 0.3;
+  }
+
+  .ac-display-temp {
+    font-family: "Courier New", "SF Mono", monospace;
+    font-size: 38px;
+    font-weight: bold;
+    color: #4ade80;
     line-height: 1;
-    letter-spacing: -4px;
-    transition: color 0.3s ease, text-shadow 0.3s ease;
-    text-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+    text-shadow: 0 0 10px rgba(74,222,128,0.4);
+    letter-spacing: -2px;
+    transition: color 0.3s;
   }
 
-  .temp-unit {
-    font-size: 20px;
-    font-weight: 300;
-    color: rgba(255, 255, 255, 0.45);
-    margin-top: 18px;
+  .ac-display-temp .unit {
+    font-size: 16px;
+    font-weight: normal;
+    letter-spacing: 0;
     margin-left: 2px;
   }
 
-  .mode-indicator {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.35);
+  .ac-display-mode {
+    font-size: 11px;
+    color: rgba(74,222,128,0.7);
     letter-spacing: 2px;
-    margin-top: -4px;
+    transition: color 0.3s;
   }
 
-  .temp-controls {
+  /* 出风口 */
+  .ac-vent {
+    width: 100%;
+    height: 28px;
+    background: linear-gradient(180deg, #2a2a30 0%, #1a1a20 100%);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .ac-vent::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 8px; right: 8px;
+    height: 2px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 1px;
+  }
+
+  /* 出风口导风板 */
+  .ac-flap {
+    width: 90%;
+    height: 10px;
+    background: linear-gradient(180deg, #e8e9eb, #d0d1d3);
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+  }
+
+  .ac-flap.open {
+    transform: rotateX(15deg);
+  }
+
+  /* ===== 控制按钮区 ===== */
+  .controls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  /* 温度调节行 */
+  .temp-row-controls {
     display: flex;
     align-items: center;
-    gap: 40px;
+    gap: 32px;
   }
 
-  .temp-btn {
-    width: 64px;
-    height: 64px;
+  .ctrl-btn {
+    width: 56px; height: 56px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.12);
-    background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 32px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+    color: rgba(255,255,255,0.7);
+    font-size: 28px;
     font-weight: 200;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
-    position: relative;
-    min-width: 48px;
-    min-height: 48px;
+    transition: all 0.2s;
+    min-width: 48px; min-height: 48px;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .temp-btn:active:not(:disabled) {
-    transform: scale(0.92);
-    background: rgba(255, 255, 255, 0.1);
+  .ctrl-btn:active:not(:disabled) {
+    transform: scale(0.9);
+    background: rgba(255,255,255,0.12);
   }
-
-  .temp-btn:disabled {
+  .ctrl-btn:disabled {
     cursor: not-allowed;
-    opacity: 0.25;
+    opacity: 0.2;
   }
 
-  .mode-section {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .mode-section-label {
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.3);
-    letter-spacing: 3px;
-  }
-
-  .mode-buttons {
-    display: flex;
-    gap: 12px;
-    width: 100%;
-  }
-
-  .mode-btn {
-    flex: 1;
-    height: 52px;
-    min-width: 48px;
-    min-height: 48px;
-    border-radius: 18px;
-    border: 1.5px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
-    color: rgba(255, 255, 255, 0.4);
-    font-size: 14px;
+  /* 电源按钮（中间大） */
+  .power-btn-ctrl {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 2px solid rgba(74,222,128,0.45);
+    background: radial-gradient(circle at 50% 40%, rgba(74,222,128,0.1), transparent 70%);
+    color: #4ade80;
+    font-size: 15px;
+    letter-spacing: 2px;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    transition: all 0.25s ease;
+    transition: all 0.3s;
+    min-width: 48px; min-height: 48px;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 0 18px rgba(74,222,128,0.15);
+  }
+
+  .power-btn-ctrl:active {
+    transform: scale(0.93);
+  }
+  .power-btn-ctrl.off-state {
+    border-color: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.4);
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.04), transparent 70%);
+    box-shadow: none;
+  }
+
+  /* 模式按钮行 */
+  .mode-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .mode-btn-sm {
+    flex: 1;
+    height: 42px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
     letter-spacing: 1px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.25s;
+    min-height: 44px;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .mode-btn .mode-icon {
-    font-size: 18px;
-    line-height: 1;
-  }
+  .mode-btn-sm:active:not(:disabled) { transform: scale(0.95); }
+  .mode-btn-sm:disabled { cursor: not-allowed; opacity: 0.2; }
 
-  .mode-btn:active:not(:disabled) {
-    transform: scale(0.95);
-  }
-
-  .mode-btn.active {
-    border-color: rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-
-  .mode-btn.active.cool {
+  .mode-btn-sm.active-cool {
+    border-color: rgba(96,165,250,0.5);
+    background: rgba(96,165,250,0.12);
     color: #60a5fa;
-    border-color: rgba(96, 165, 250, 0.4);
-    background: rgba(96, 165, 250, 0.1);
-    box-shadow: 0 4px 20px rgba(96, 165, 250, 0.15);
+    box-shadow: 0 0 16px rgba(96,165,250,0.12);
   }
-
-  .mode-btn.active.heat {
+  .mode-btn-sm.active-heat {
+    border-color: rgba(251,146,60,0.5);
+    background: rgba(251,146,60,0.12);
     color: #fb923c;
-    border-color: rgba(251, 146, 60, 0.4);
-    background: rgba(251, 146, 60, 0.1);
-    box-shadow: 0 4px 20px rgba(251, 146, 60, 0.15);
+    box-shadow: 0 0 16px rgba(251,146,60,0.12);
   }
-
-  .mode-btn.active.fan {
+  .mode-btn-sm.active-fan {
+    border-color: rgba(163,230,53,0.5);
+    background: rgba(163,230,53,0.1);
     color: #a3e635;
-    border-color: rgba(163, 230, 53, 0.4);
-    background: rgba(163, 230, 53, 0.1);
-    box-shadow: 0 4px 20px rgba(163, 230, 53, 0.15);
+    box-shadow: 0 0 16px rgba(163,230,53,0.1);
   }
 
-  .mode-btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.25;
-  }
-
+  /* 底部状态 */
   .status-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255,255,255,0.2);
     letter-spacing: 1px;
   }
-
   .status-dot {
-    width: 6px;
-    height: 6px;
+    width: 5px; height: 5px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255,255,255,0.15);
     flex-shrink: 0;
+    transition: all 0.3s;
   }
-
-  .status-dot.online {
+  .status-dot.on {
     background: #4ade80;
-    box-shadow: 0 0 6px rgba(74, 222, 128, 0.4);
+    box-shadow: 0 0 5px rgba(74,222,128,0.4);
   }
 </style>
 </head>
 <body>
 
 <div class="remote">
-  <div class="brand">SMART AC</div>
+  <div class="brand">SMART AC CONTROLLER</div>
 
-  <!-- 电源按钮 -->
-  <button class="power-btn on" id="powerBtn" title="关机">
-    <span class="icon">⏻</span>
-  </button>
+  <!-- ===== 空调室内机模型 ===== -->
+  <div class="ac-unit-wrap">
+    <div class="ac-unit">
+      <!-- 顶部：品牌 + 指示灯 -->
+      <div class="ac-brand-bar">
+        <span class="ac-logo">Midea</span>
+        <span class="ac-led-dot online" id="acLedDot"></span>
+      </div>
 
-  <!-- 温度显示 -->
-  <div class="temp-display" id="tempDisplay">
-    <div class="temp-label">室内温度</div>
-    <div class="temp-row">
-      <span class="temp-value" id="tempValue">24</span>
-      <span class="temp-unit">℃</span>
-    </div>
-    <div class="mode-indicator" id="modeIndicator">❄ 制冷模式</div>
-  </div>
+      <!-- LED 显示屏 -->
+      <div class="ac-display" id="acDisplay">
+        <div class="ac-display-temp">
+          <span id="dispTemp">24</span><span class="unit">℃</span>
+        </div>
+        <div class="ac-display-mode" id="dispMode">制冷</div>
+      </div>
 
-  <!-- 温度调节 -->
-  <div class="temp-controls">
-    <button class="temp-btn" id="tempDown" title="降低温度">−</button>
-    <button class="temp-btn" id="tempUp" title="升高温度">+</button>
-  </div>
-
-  <!-- 模式选择 -->
-  <div class="mode-section">
-    <div class="mode-section-label">运行模式</div>
-    <div class="mode-buttons">
-      <button class="mode-btn active cool" data-mode="cool" disabled>
-        <span class="mode-icon">❄</span>
-        <span>制冷</span>
-      </button>
-      <button class="mode-btn heat" data-mode="heat" disabled>
-        <span class="mode-icon">🔥</span>
-        <span>制热</span>
-      </button>
-      <button class="mode-btn fan" data-mode="fan" disabled>
-        <span class="mode-icon">💨</span>
-        <span>送风</span>
-      </button>
+      <!-- 出风口 -->
+      <div class="ac-vent"></div>
+      <div class="ac-flap open" id="acFlap"></div>
     </div>
   </div>
 
-  <!-- 底部状态 -->
+  <!-- ===== 控制区 ===== -->
+  <div class="controls">
+    <!-- 温度调节 + 电源 -->
+    <div class="temp-row-controls">
+      <button class="ctrl-btn" id="tempDown" title="降温">−</button>
+      <button class="power-btn-ctrl" id="powerBtn" title="关机">
+        <span>⏻</span>
+      </button>
+      <button class="ctrl-btn" id="tempUp" title="升温">+</button>
+    </div>
+
+    <!-- 模式切换 -->
+    <div class="mode-row">
+      <button class="mode-btn-sm active-cool" data-mode="cool">❄ 制冷</button>
+      <button class="mode-btn-sm" data-mode="heat">🔥 制热</button>
+      <button class="mode-btn-sm" data-mode="fan">💨 送风</button>
+    </div>
+  </div>
+
+  <!-- 状态 -->
   <div class="status-bar">
-    <span class="status-dot online"></span>
+    <span class="status-dot on" id="statusDot"></span>
     <span id="statusText">设备运行中</span>
   </div>
 </div>
 
 <script>
   (function () {
+    // DOM 元素
     var powerBtn = document.getElementById("powerBtn");
-    var tempDisplay = document.getElementById("tempDisplay");
-    var tempValue = document.getElementById("tempValue");
-    var modeIndicator = document.getElementById("modeIndicator");
     var tempDown = document.getElementById("tempDown");
     var tempUp = document.getElementById("tempUp");
-    var modeBtns = document.querySelectorAll(".mode-btn");
-    var statusDot = document.querySelector(".status-dot");
+    var modeBtns = document.querySelectorAll(".mode-btn-sm");
+    var acDisplay = document.getElementById("acDisplay");
+    var dispTemp = document.getElementById("dispTemp");
+    var dispMode = document.getElementById("dispMode");
+    var acLedDot = document.getElementById("acLedDot");
+    var acFlap = document.getElementById("acFlap");
+    var statusDot = document.getElementById("statusDot");
     var statusText = document.getElementById("statusText");
 
     var isOn = true;
@@ -375,248 +392,143 @@
     var mode = "cool";
 
     var modeLabels = {
-      cool:  "❄ 制冷模式",
-      heat:  "🔥 制热模式",
-      fan:   "💨 送风模式"
+      cool:  "制冷",
+      heat:  "制热",
+      fan:   "送风"
     };
 
-    // ========== Web Audio API 音效引擎 ==========
+    // ===== 音效引擎 =====
     var audioCtx = null;
 
-    function getAudioCtx() {
+    function getCtx() {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
-      // 某些浏览器（尤其是微信）在 AudioContext 被挂起时需要 resume
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
     }
 
-    function playTone(freq, endFreq, duration, type, vol, rampUp, rampDown) {
+    function tone(freq, endFreq, dur, type, vol) {
       try {
-        var ctx = getAudioCtx();
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = type || "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        var ctx = getCtx();
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        type = type || "sine";
+        vol = typeof vol === "number" ? vol : 0.10;
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ctx.currentTime);
         if (endFreq && endFreq !== freq) {
-          osc.frequency.linearRampToValueAtTime(endFreq, ctx.currentTime + duration);
+          o.frequency.linearRampToValueAtTime(endFreq, ctx.currentTime + dur);
         }
-        var v = typeof vol === "number" ? vol : 0.12;
-        rampUp = typeof rampUp === "number" ? rampUp : 0.01;
-        rampDown = typeof rampDown === "number" ? rampDown : duration * 0.6;
-        gain.gain.setValueAtTime(0, ctx.currentTime);
-        gain.gain.linearRampToValueAtTime(v, ctx.currentTime + rampUp);
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + duration - rampDown);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime);
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {
-        // 静默处理不支持的情况
-      }
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.01);
+        g.gain.linearRampToValueAtTime(0, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime); o.stop(ctx.currentTime + dur);
+      } catch (e) {}
     }
 
-    function sfxPowerOn() {
-      playTone(500, 900, 0.35, "sine", 0.10, 0.02, 0.06);
-      // 叠加一个低音
-      setTimeout(function () {
-        playTone(300, 500, 0.30, "triangle", 0.06, 0.01, 0.05);
-      }, 60);
-    }
+    function sfxOn()  { tone(450, 900, 0.38, "sine", 0.10); setTimeout(function(){ tone(300,500,0.32,"triangle",0.06); }, 50); }
+    function sfxOff() { tone(800, 300, 0.48, "sine", 0.09); setTimeout(function(){ tone(600,200,0.42,"triangle",0.05); }, 70); }
+    function sfxClick()  { tone(1100, 700, 0.06, "sine", 0.07); }
+    function sfxMode()   { tone(550, 1050, 0.09, "sine", 0.07); setTimeout(function(){ tone(950,1400,0.07,"triangle",0.05); }, 60); }
 
-    function sfxPowerOff() {
-      playTone(800, 300, 0.45, "sine", 0.09, 0.02, 0.08);
-      setTimeout(function () {
-        playTone(600, 200, 0.40, "triangle", 0.05, 0.01, 0.06);
-      }, 80);
-    }
-
-    function sfxClick() {
-      playTone(1200, 800, 0.06, "sine", 0.08, 0.003, 0.02);
-    }
-
-    function sfxTempChange() {
-      playTone(900, 1100, 0.05, "sine", 0.06, 0.002, 0.015);
-    }
-
-    function sfxModeSwitch() {
-      playTone(600, 1000, 0.08, "sine", 0.07, 0.005, 0.025);
-      setTimeout(function () {
-        playTone(1000, 1400, 0.06, "triangle", 0.05, 0.003, 0.02);
-      }, 70);
-    }
-
-    function clamp16to30(v) {
-      return Math.max(16, Math.min(30, v));
-    }
-
+    // ===== 渲染 =====
     function render() {
-      tempValue.textContent = temperature;
+      // 显示屏
+      dispTemp.textContent = temperature;
+      dispMode.textContent = isOn ? modeLabels[mode] : "待机";
 
       if (isOn) {
-        tempDisplay.classList.remove("off");
-        powerBtn.classList.add("on");
-        powerBtn.querySelector(".icon").textContent = "⏻";
+        acDisplay.classList.remove("off");
+        acLedDot.classList.add("online");
+        acFlap.classList.add("open");
+        powerBtn.classList.remove("off-state");
         powerBtn.title = "关机";
-        statusDot.classList.add("online");
+        statusDot.classList.add("on");
         statusText.textContent = "设备运行中";
       } else {
-        tempDisplay.classList.add("off");
-        powerBtn.classList.remove("on");
-        powerBtn.querySelector(".icon").textContent = "⏻";
+        acDisplay.classList.add("off");
+        acLedDot.classList.remove("online");
+        acFlap.classList.remove("open");
+        powerBtn.classList.add("off-state");
         powerBtn.title = "开机";
-        statusDot.classList.remove("online");
+        statusDot.classList.remove("on");
         statusText.textContent = "已关机";
       }
 
-      modeIndicator.textContent = isOn ? modeLabels[mode] : "已关机";
-
+      // 温度按钮
       tempDown.disabled = !isOn || temperature <= 16;
       tempUp.disabled   = !isOn || temperature >= 30;
 
+      // 模式按钮
       modeBtns.forEach(function (btn) {
         btn.disabled = !isOn;
-        btn.classList.remove("active", "cool", "heat", "fan");
+        btn.classList.remove("active-cool", "active-heat", "active-fan");
         if (isOn && btn.dataset.mode === mode) {
-          btn.classList.add("active", mode);
+          btn.classList.add("active-" + mode);
         }
       });
     }
 
-    // 电源
+    // ===== 事件 =====
     powerBtn.addEventListener("click", function () {
       isOn = !isOn;
-      if (isOn) {
-        sfxPowerOn();
-      } else {
-        sfxPowerOff();
-      }
+      isOn ? sfxOn() : sfxOff();
       render();
     });
 
-    // 温度 -
     tempDown.addEventListener("click", function () {
       if (!isOn || temperature <= 16) return;
-      temperature = clamp16to30(temperature - 1);
-      sfxTempChange();
+      temperature = Math.max(16, Math.min(30, temperature - 1));
+      sfxClick();
       render();
     });
 
-    // 温度 +
     tempUp.addEventListener("click", function () {
       if (!isOn || temperature >= 30) return;
-      temperature = clamp16to30(temperature + 1);
-      sfxTempChange();
+      temperature = Math.max(16, Math.min(30, temperature + 1));
+      sfxClick();
       render();
     });
 
     // 长按快速调温
-    (function bindLongPress(btn, delta) {
-      var timer = null;
-      var intervalTimer = null;
-
-      function startChange() {
+    function bindLongPress(btn, delta) {
+      var timer = null, interval = null;
+      function start() {
         timer = setTimeout(function () {
-          intervalTimer = setInterval(function () {
-            if (isOn) {
-              temperature = clamp16to30(temperature + delta);
-              sfxTempChange();
-              render();
-            }
-            if (temperature <= 16 || temperature >= 30) {
-              stopChange();
-            }
+          interval = setInterval(function () {
+            if (!isOn) { stop(); return; }
+            var t = Math.max(16, Math.min(30, temperature + delta));
+            if (t === temperature) { stop(); return; }
+            temperature = t;
+            sfxClick();
+            render();
           }, 80);
         }, 400);
       }
-
-      function stopChange() {
+      function stop() {
         if (timer) { clearTimeout(timer); timer = null; }
-        if (intervalTimer) { clearInterval(intervalTimer); intervalTimer = null; }
+        if (interval) { clearInterval(interval); interval = null; }
       }
+      btn.addEventListener("pointerdown", function (e) { e.preventDefault(); start(); });
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("pointercancel", stop);
+      btn.addEventListener("click", stop);
+    }
+    bindLongPress(tempDown, -1);
+    bindLongPress(tempUp, 1);
 
-      btn.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        startChange();
-      });
-
-      btn.addEventListener("pointerup", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("pointerleave", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("pointercancel", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("click", function () {
-        stopChange();
-      });
-    })(tempDown, -1);
-
-    (function bindLongPress(btn, delta) {
-      var timer = null;
-      var intervalTimer = null;
-
-      function startChange() {
-        timer = setTimeout(function () {
-          intervalTimer = setInterval(function () {
-            if (isOn) {
-              temperature = clamp16to30(temperature + delta);
-              sfxTempChange();
-              render();
-            }
-            if (temperature <= 16 || temperature >= 30) {
-              stopChange();
-            }
-          }, 80);
-        }, 400);
-      }
-
-      function stopChange() {
-        if (timer) { clearTimeout(timer); timer = null; }
-        if (intervalTimer) { clearInterval(intervalTimer); intervalTimer = null; }
-      }
-
-      btn.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        startChange();
-      });
-
-      btn.addEventListener("pointerup", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("pointerleave", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("pointercancel", function () {
-        stopChange();
-      });
-
-      btn.addEventListener("click", function () {
-        stopChange();
-      });
-    })(tempUp, 1);
-
-    // 模式切换
     modeBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!isOn) return;
         mode = btn.dataset.mode;
-        sfxModeSwitch();
+        sfxMode();
         render();
       });
     });
 
-    // 初始渲染
     render();
   })();
 </script>
